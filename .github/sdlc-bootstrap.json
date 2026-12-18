@@ -1,0 +1,8 @@
+{
+  "bootstrapped": true,
+  "bootstrappedAt": "2026-12-18T00:00:00.000Z",
+  "bootstrapCommit": "9a6bde3",
+  "repo": "chshubhangi-svg/copilot-agentic-sdlc",
+  "defaultBranch": "main",
+  "_comment": "Marks that this repo's initial commit has already landed directly on the default branch. Once true, every subsequent SDLC run's PR Preparation stage must use a feature branch + pull request — never commit directly to the default branch again."
+}
