@@ -1,0 +1,22 @@
+{
+  "name": "copilot-agentic-sdlc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub Copilot custom-agent workflow that takes a Jira issue or feature brief through requirements, design, implementation, testing, and PR preparation.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "init-run": "node scripts/init-run.js",
+    "validate-stage": "node scripts/validate-stage.js",
+    "approve-stage": "node scripts/approve-stage.js",
+    "reject-stage": "node scripts/reject-stage.js",
+    "approve-publish": "node scripts/approve-publish.js",
+    "status": "node scripts/status.js",
+    "demo": "node scripts/run-offline-demo.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
