@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; }
+main { max-width: 28rem; margin: 0 auto; }
+[data-testid="question-text"] { font-size: 1.5rem; }
+[data-testid="answer-input"] { width: 100%; padding: 0.5rem; font-size: 1rem; box-sizing: border-box; }
+[data-testid="validation-message"] { color: #b00020; min-height: 1.25rem; }
+[data-testid="next-button"] { padding: 0.5rem 1.25rem; font-size: 1rem; cursor: pointer; }
+[data-testid="next-button"][aria-disabled="true"] { opacity: 0.5; }
+[data-testid="next-button"]:focus-visible,
+[data-testid="answer-input"]:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }

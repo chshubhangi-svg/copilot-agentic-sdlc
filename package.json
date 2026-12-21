@@ -8,7 +8,9 @@
     "node": ">=18.0.0"
   },
   "scripts": {
+    "start": "node scripts/serve-app.js",
     "test": "node --test \"tests/**/*.test.js\"",
+    "fetch-atlassian": "node scripts/fetch-atlassian.js",
     "init-run": "node scripts/init-run.js",
     "validate-stage": "node scripts/validate-stage.js",
     "approve-stage": "node scripts/approve-stage.js",
