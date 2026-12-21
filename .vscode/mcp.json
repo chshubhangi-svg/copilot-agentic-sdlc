@@ -1,34 +1,28 @@
 {
-  // Real MCP servers for live Jira/Confluence/GitHub runs (not required for
-  // npm test / npm run demo, which stay fully offline on fixtures).
-  //
-  // atlassian: runs locally via `uvx mcp-atlassian` (prerequisite: `uv`/`uvx`
-  // installed, see https://docs.astral.sh/uv/). Reads credentials from a
-  // local .env file that is NEVER committed (see .env.example + .gitignore).
-  //
-  // github: calls the hosted GitHub MCP server. The PAT is requested via a
-  // VS Code secure input prompt (stored in VS Code's secret storage, not in
-  // this file or the repo) the first time a github/* tool is used.
-  "inputs": [
-    {
-      "id": "github_pat",
-      "type": "promptString",
-      "description": "GitHub Personal Access Token (repo + workflow scopes) for the github MCP server",
-      "password": true
+    // MCP server for live GitHub runs (not required for npm test / npm run
+    // demo, which stay fully offline on fixtures).
+    //
+    // Jira/Confluence are NOT MCP servers: use `npm run fetch-atlassian`
+    // (scripts/fetch-atlassian.js), which calls the Atlassian REST API.
+    //
+    // github: calls the hosted GitHub MCP server. The PAT is requested via a
+    // VS Code secure input prompt (stored in VS Code's secret storage, not in
+    // this file or the repo) the first time a github/* tool is used.
+    "inputs": [
+        {
+            "id": "github_pat",
+            "type": "promptString",
+            "description": "GitHub Personal Access Token (repo + workflow scopes) for the github MCP server",
+            "password": true
+        }
+    ],
+    "servers": {
+        "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/",
+            "headers": {
+                "Authorization": "Bearer ${input:github_pat}"
+            }
+        }
     }
-  ],
-  "servers": {
-    "atlassian": {
-      "type": "stdio",
-      "command": "uvx",
-      "args": ["mcp-atlassian", "--env-file", ".env"]
-    },
-    "github": {
-      "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer ${input:github_pat}"
-      }
-    }
-  }
 }

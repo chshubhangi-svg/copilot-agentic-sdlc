@@ -58,6 +58,7 @@ node --version   # >= 18
 ```powershell
 npm test                 # run all automated checks (node --test)
 npm run demo              # offline, fixture-driven demo of the stage-gate state machine
+npm start                 # serve the SCRUM-1 quiz app (app/) at http://localhost:8080/
 
 npm run init-run -- PROJ-123                       # start a run for a Jira key
 npm run init-run -- --local "Dark mode toggle"      # start a run for a local brief
@@ -111,28 +112,36 @@ Manual / not automatable here (require a live VS Code Copilot session):
 - Confirming `/run-sdlc` and `/gather-requirements` resolve to the intended
   agent in the actual agent picker (verify via **Chat: Run Prompt...** or
   typing `/` in chat).
-- Confirming a live, connected `atlassian`/`github` MCP connection (see
-  `.vscode/mcp.json`) is correctly read by the Requirements/PR
-  Preparation/Test Execution Agents (not exercised here — requires `uvx`,
-  a filled-in `.env`, and a GitHub PAT entered at the secure input prompt).
+- Confirming a live, connected `github` MCP connection (see
+  `.vscode/mcp.json`) is correctly read by the PR
+  Preparation/Test Execution Agents (not exercised here — requires
+  a GitHub PAT entered at the secure input prompt).
 - End-to-end review of agent-authored prose quality (clarity of findings,
   usefulness of a drafted PR description, etc.) — the validators check
   structure and traceability, not writing quality.
 
-## MCP servers (real runs)
+## Jira/Confluence (REST API) and MCP servers
 
-`.vscode/mcp.json` wires up two servers for live Jira/Confluence/GitHub
-operations. Neither is required for `npm test` / `npm run demo`.
+Jira and Confluence are read through the Atlassian Cloud REST API, not an
+MCP server. Neither this nor the `github` MCP server is required for
+`npm test` / `npm run demo`.
 
-- **`atlassian`** — runs locally via `uvx mcp-atlassian --env-file .env`.
-  Prerequisite: [`uv`/`uvx`](https://docs.astral.sh/uv/) installed. Setup:
+- **Atlassian REST fetch** — `scripts/fetch-atlassian.js` makes only HTTPS
+  GET requests and saves JSON under `artifacts/{work-item-id}/sources/`,
+  which the Requirements Agent then reads. Setup:
   ```powershell
   Copy-Item .env.example .env
-  # then edit .env with your real Jira/Confluence URL + API token
+  # edit .env: ATLASSIAN_URL, ATLASSIAN_USERNAME (account email), ATLASSIAN_API_TOKEN
+  npm run fetch-atlassian -- SCRUM-1
+  npm run fetch-atlassian -- SCRUM-1 --confluence-page 12345 --confluence-search "quiz"
   ```
-  `.env` is git-ignored — never commit it. Used read-only by the
-  Requirements Agent (`atlassian/*`) to fetch issues, comments, linked
-  issues, and Confluence pages; never used to write back to Jira/Confluence.
+  `.env` is git-ignored — never commit it. A non-placeholder `JIRA_*` or
+  `CONFLUENCE_*` value overrides the shared setting for that product. Use
+  credentials that support Basic auth against the direct `*.atlassian.net`
+  site; Data Center and scoped tokens that require the `api.atlassian.com`
+  gateway are not supported. Files written: `jira-issue.json`,
+  `jira-comments.json`, `confluence-page-<id>.json`,
+  `confluence-search-<n>.json`. Never used to write back to Jira/Confluence.
 - **`github`** — hosted server at `api.githubcopilot.com/mcp/`. The first
   time a `github/*` tool is used, VS Code prompts for a GitHub Personal
   Access Token (repo + workflow scopes) via a secure input box and stores
@@ -141,10 +150,13 @@ operations. Neither is required for `npm test` / `npm run demo`.
   Preparation Agent for the gated publish step, after
   `scripts/approve-publish.js` has been run.
 
+To verify Atlassian access, run `npm run fetch-atlassian -- <ISSUE-KEY>`;
+each file is reported as `fetched` or `fetch-failed` with the reason.
+
 ## Known limitations
 
-- The `atlassian` server requires `uvx` on PATH and a filled-in `.env`
-  (copied from `.env.example`); the `github` server requires a PAT with
+- The Atlassian fetch needs a filled-in `.env` (copied from `.env.example`);
+  the `github` server requires a PAT with
   `repo`/`workflow` scopes entered at the VS Code input prompt. Neither
   credential can be supplied by this repo itself.
 - The offline demo exercises the deterministic stage-gate mechanics with
